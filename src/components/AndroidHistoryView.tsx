@@ -18,7 +18,7 @@ const TOOL_ROUTES: Record<string, string> = {
   'Unlock': '/unlock', 'Rotate': '/rotate-pdf', 'Rearrange': '/rearrange-pdf',
   'Page Numbers': '/page-numbers', 'Watermark': '/watermark', 'Metadata': '/metadata',
   'Signature': '/signature', 'Grayscale': '/grayscale', 'Image to PDF': '/image-to-pdf',
-  'Repair': '/repair'
+  'Repair': '/repair', 'N-up PDF': '/n-up'
 }
 
 export default function AndroidHistoryView() {
