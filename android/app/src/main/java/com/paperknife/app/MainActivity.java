@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(PdfUnlockPlugin.class);
+        registerPlugin(SaveDocumentPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

@@ -12,7 +12,7 @@ import { useState, useEffect, Suspense } from 'react'
 import { 
   Layers, Scissors, Zap, Smartphone as SmartphoneIcon, Monitor as MonitorIcon, Lock, Unlock, 
   RotateCw, Type, Hash, Tags, FileText, ArrowUpDown, PenTool, 
-  Wrench, ImagePlus, FileImage, Palette, X, ChevronDown
+  Wrench, ImagePlus, FileImage, Palette, X, ChevronDown, Grid2X2
 } from 'lucide-react'
 import { HashRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import { Toaster, toast } from 'sonner'
@@ -45,6 +45,7 @@ import CompressTool from './components/tools/CompressTool'
 import UnlockTool from './components/tools/UnlockTool'
 import PdfToImageTool from './components/tools/PdfToImageTool'
 import RotateTool from './components/tools/RotateTool'
+import NUpTool from './components/tools/NUpTool'
 import PdfToTextTool from './components/tools/PdfToTextTool'
 import RearrangeTool from './components/tools/RearrangeTool'
 import WatermarkTool from './components/tools/WatermarkTool'
@@ -63,6 +64,7 @@ const tools: Tool[] = [
   { title: 'Protect PDF', desc: 'Secure your documents with strong encryption.', icon: Lock, implemented: true, path: '/protect', category: 'Secure', color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
   { title: 'Unlock PDF', desc: 'Remove passwords from your protected files.', icon: Unlock, implemented: true, path: '/unlock', category: 'Secure', color: 'text-violet-500', bg: 'bg-violet-50 dark:bg-violet-900/20' },
   { title: 'Rotate PDF', desc: 'Fix page orientation permanently.', icon: RotateCw, implemented: true, path: '/rotate-pdf', category: 'Edit', color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-900/20' },
+  { title: 'N-up PDF', desc: 'Place multiple pages on each sheet for printing.', icon: Grid2X2, implemented: true, path: '/n-up', category: 'Edit', color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
   { title: 'Rearrange PDF', desc: 'Drag and drop pages to reorder them.', icon: ArrowUpDown, implemented: true, path: '/rearrange-pdf', category: 'Edit', color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-900/20' },
   { title: 'Page Numbers', desc: 'Add numbering to your documents automatically.', icon: Hash, implemented: true, path: '/page-numbers', category: 'Edit', color: 'text-sky-500', bg: 'bg-sky-50 dark:bg-sky-900/20' },
   { title: 'Watermark', desc: 'Overlay custom text for branding or security.', icon: Type, implemented: true, path: '/watermark', category: 'Edit', color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-900/20' },
@@ -362,6 +364,7 @@ function AppContent({ theme, toggleTheme, setTheme, viewMode, setViewMode }: {
           <Route path="/compress" element={<CompressTool />} />
           <Route path="/pdf-to-image" element={<PdfToImageTool />} />
           <Route path="/rotate-pdf" element={<RotateTool />} />
+          <Route path="/n-up" element={<NUpTool />} />
           {!IS_OCR_DISABLED && <Route path="/pdf-to-text" element={<PdfToTextTool />} />}
           <Route path="/rearrange-pdf" element={<RearrangeTool />} />
           <Route path="/watermark" element={<WatermarkTool />} />

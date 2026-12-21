@@ -2,6 +2,7 @@ import { Download, Eye, CheckCircle2, Share2, RotateCcw, Pencil } from 'lucide-r
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { downloadFile, shareFile } from '../../../utils/pdfHelpers'
+import { canSavePdfAs, savePdfAs } from '../../../utils/savePdfAs'
 import { updateActivityName } from '../../../utils/recentActivity'
 import { Capacitor } from '@capacitor/core'
 import { hapticSuccess } from '../../../utils/haptics'
@@ -13,15 +14,18 @@ interface SuccessStateProps {
   fileName: string
   onStartOver: () => void
   showPreview?: boolean
+  chooseSaveLocation?: boolean
 }
 
-export default function SuccessState({ message, downloadUrl, fileName, onStartOver, showPreview = true }: SuccessStateProps) {
+export default function SuccessState({ message, downloadUrl, fileName, onStartOver, showPreview = true, chooseSaveLocation = false }: SuccessStateProps) {
   const [internalPreviewFile, setInternalPreviewFile] = useState<File | null>(null)
   const [name, setName] = useState(fileName)
+  const [isSaving, setIsSaving] = useState(false)
   const autoFired = useRef<string | null>(null)
   const isNative = Capacitor.isNativePlatform()
   const ext = fileName.endsWith('.zip') ? '.zip' : '.pdf'
   const mimeType = ext === '.zip' ? 'application/zip' : 'application/pdf'
+  const useSavePicker = chooseSaveLocation && ext === '.pdf' && canSavePdfAs()
 
   const withExt = (v: string) => {
     const base = v.trim().replace(/\.(pdf|zip)$/i, '') || fileName.replace(/\.(pdf|zip)$/i, '')
@@ -64,16 +68,25 @@ export default function SuccessState({ message, downloadUrl, fileName, onStartOv
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.preventDefault()
+    if (isSaving) return
+    setIsSaving(true)
+    const outputName = withExt(name)
     try {
-      toast.loading(`Saving ${name}...`, { id: 'save-action' })
+      if (useSavePicker) {
+        if (await savePdfAs(downloadUrl, outputName)) toast.success('PDF saved', { id: 'save-action' })
+        return
+      }
+      toast.loading(`Saving ${outputName}...`, { id: 'save-action' })
       const response = await fetch(downloadUrl)
       const blob = await response.blob()
       const buffer = await blob.arrayBuffer()
       
-      await downloadFile(new Uint8Array(buffer), name, mimeType)
-      toast.success(`Saved to Documents as ${name}`, { id: 'save-action' })
+      await downloadFile(new Uint8Array(buffer), outputName, mimeType)
+      toast.success(isNative ? `Saved to Documents as ${outputName}` : 'Download started', { id: 'save-action' })
     } catch (err) {
       toast.error('Failed to save file', { id: 'save-action' })
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -161,9 +174,10 @@ export default function SuccessState({ message, downloadUrl, fileName, onStartOv
         
         <button 
           onClick={handleDownload}
-          className="w-full bg-gray-900 dark:bg-white text-white dark:text-black p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-xl font-black text-lg md:text-xl tracking-tight transition-all hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-3"
+          disabled={isSaving}
+          className="w-full bg-gray-900 dark:bg-white text-white dark:text-black p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-xl font-black text-lg md:text-xl tracking-tight transition-all hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50"
         >
-          <Download size={24} /> {isNative ? 'Save to Device' : 'Download'}
+          <Download size={24} /> {isSaving ? 'Saving…' : useSavePicker ? 'Save As…' : isNative ? 'Save to Device' : 'Download'}
         </button>
       </div>
 
